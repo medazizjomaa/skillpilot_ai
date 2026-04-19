@@ -1,0 +1,7 @@
+flask
+flask-cors
+groq
+python-dotenv
+mysql-connector-python
+werkzeug
+mysql-connector-python

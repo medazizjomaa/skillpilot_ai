@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillPilot AI - Learn by Building</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Text', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4, #45B7D1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .tagline {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .new-chat-btn {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin: 16px 0;
+            transition: transform 0.2s;
+            font-size: 14px;
+        }
+
+        .new-chat-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 12px;
+        }
+
+        .chat-history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .chat-history-item {
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .chat-history-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .chat-history-item.active {
+            background: rgba(78,205,196,0.15);
+            border-color: rgba(78,205,196,0.3);
+        }
+
+        .chat-title {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-date {
+            font-size: 10px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .delete-chat {
+            float: right;
+            color: rgba(255,255,255,0.3);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .delete-chat:hover {
+            color: #FF6B6B;
+        }
+
+        /* Projects List - NO STEPS HERE ANYMORE */
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .project-item {
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .project-item:hover {
+            background: rgba(255,255,255,0.09);
+        }
+
+        .project-item.active {
+            background: rgba(78,205,196,0.15);
+            border-left: 3px solid #4ECDC4;
+        }
+
+        .project-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .project-status {
+            font-size: 10px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* Main Chat Area */
+        .main-chat {
+            flex: 1;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+
+        .current-project {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 28px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            text-align: right;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 70%;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .bot-message .message-content {
+            background: rgba(255,255,255,0.08);
+            padding: 18px 22px;
+            border-radius: 20px;
+            max-width: 90%;
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Task List */
+        .task-list {
+            margin: 16px 0;
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            background: rgba(78,205,196,0.1);
+            transform: translateX(5px);
+        }
+
+        .task-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #4ECDC4;
+            margin-top: 2px;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .task-links {
+            margin-top: 8px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .task-link {
+            background: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            text-decoration: none;
+            color: #4ECDC4;
+        }
+
+        .task-link:hover {
+            background: #4ECDC4;
+            color: white;
+        }
+
+        /* YouTube Section */
+        .youtube-section {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(255,0,0,0.08);
+            border-radius: 14px;
+            border-left: 3px solid #FF0000;
+        }
+
+        .youtube-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .youtube-link {
+            display: block;
+            padding: 6px 0;
+            color: #FF6B6B;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .youtube-link:hover {
+            color: #FF8E53;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px 28px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 60px;
+            padding: 4px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 20px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input-wrapper input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        .input-wrapper button {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .input-wrapper button:hover {
+            transform: scale(1.02);
+        }
+
+        /* GitHub Mini */
+        .github-mini {
+            margin-top: 16px;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .github-mini input {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 8px 12px;
+            border-radius: 10px;
+            color: white;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .github-mini input:focus {
+            border-color: #4ECDC4;
+        }
+
+        .btn-rate-mini {
+            background: rgba(78,205,196,0.25);
+            border: 1px solid #4ECDC4;
+            padding: 6px 16px;
+            border-radius: 10px;
+            color: #4ECDC4;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .btn-rate-mini:hover {
+            background: #4ECDC4;
+            color: white;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 12px;
+        }
+
+        .typing-indicator span {
+            width: 6px;
+            height: 6px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+
+        .question-suggestions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .suggestion-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion-btn:hover {
+            background: rgba(78,205,196,0.3);
+            border-color: #4ECDC4;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div>
+                <div class="logo">🎯 SkillPilot</div>
+                <div class="tagline">learn by building • AI guided</div>
+            </div>
+
+            <button class="new-chat-btn" onclick="createNewChat()">
+                ✨ + New Chat
+            </button>
+
+            <div>
+                <div class="section-title">💬 CHAT HISTORY</div>
+                <div class="chat-history-list" id="chatHistoryList"></div>
+            </div>
+
+            <div>
+                <div class="section-title">📁 PROJECTS</div>
+                <div class="project-list" id="projectList"></div>
+            </div>
+
+            <div class="github-mini">
+                <input type="text" id="githubUrl" placeholder="🔗 GitHub URL">
+                <button class="btn-rate-mini" onclick="rateCurrentProject()">⭐ Rate</button>
+            </div>
+        </div>
+
+        <div class="main-chat">
+            <div class="chat-header">
+                <div class="current-project" id="currentProjectDisplay">✨ Start a new chat</div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        <div style="font-size: 28px; margin-bottom: 12px;">👋 Welcome to SkillPilot!</div>
+                        <p><strong>Tell me what you want to build, and I'll create a complete learning plan:</strong></p>
+                        <div class="question-suggestions">
+                            <div class="suggestion-btn" onclick="sendSuggestion('I want to build a login and signup system from scratch')">🔐 Login/Signup System</div>
+                            <div class="suggestion-btn" onclick="sendSuggestion('I want to build an e-commerce website')">🛍️ E-commerce Website</div>
+                            <div class="suggestion-btn" onclick="sendSuggestion('I want to build a portfolio website')">🎨 Portfolio Website</div>
+                            <div class="suggestion-btn" onclick="sendSuggestion('I want to build a task manager app')">✅ Task Manager App</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="messageInput" placeholder="💬 Ask me anything... 'How do I set up a database?' or click on any task above..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()">Send ✨</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        
+        let chats = JSON.parse(localStorage.getItem('skillpilot_chats') || '{}');
+        let currentChatId = localStorage.getItem('skillpilot_current_chat') || null;
+        let currentProjectObj = null;
+        let currentTasks = [];
+
+        function init() {
+            loadChats();
+            if (currentChatId && chats[currentChatId]) {
+                loadChat(currentChatId);
+            } else if (Object.keys(chats).length > 0) {
+                const mostRecent = Object.keys(chats).sort().reverse()[0];
+                loadChat(mostRecent);
+            } else {
+                createNewChat();
+            }
+        }
+
+        function createNewChat() {
+            const chatId = Date.now().toString();
+            chats[chatId] = {
+                id: chatId,
+                title: `Chat ${Object.keys(chats).length + 1}`,
+                createdAt: new Date().toISOString(),
+                messages: [],
+                projects: [],
+                currentProjectId: null
+            };
+            saveChats();
+            loadChat(chatId);
+        }
+
+        function loadChat(chatId) {
+            currentChatId = chatId;
+            localStorage.setItem('skillpilot_current_chat', chatId);
+            
+            const chat = chats[chatId];
+            if (!chat) return;
+            
+            document.querySelectorAll('.chat-history-item').forEach(el => {
+                el.classList.remove('active');
+                if (el.dataset.chatId === chatId) el.classList.add('active');
+            });
+            
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            
+            if (chat.messages.length === 0) {
+                chatMessages.innerHTML = `
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <div style="font-size: 28px; margin-bottom: 12px;">👋 Welcome to SkillPilot!</div>
+                            <p><strong>Tell me what you want to build, and I'll create a complete learning plan:</strong></p>
+                            <div class="question-suggestions">
+                                <div class="suggestion-btn" onclick="sendSuggestion('I want to build a login and signup system from scratch')">🔐 Login/Signup System</div>
+                                <div class="suggestion-btn" onclick="sendSuggestion('I want to build an e-commerce website')">🛍️ E-commerce Website</div>
+                                <div class="suggestion-btn" onclick="sendSuggestion('I want to build a portfolio website')">🎨 Portfolio Website</div>
+                                <div class="suggestion-btn" onclick="sendSuggestion('I want to build a task manager app')">✅ Task Manager App</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                chat.messages.forEach(msg => {
+                    addMessageToUI(msg.content, msg.sender, msg.isHtml);
+                });
+            }
+            
+            loadProjectsList(chatId);
+            
+            if (chat.currentProjectId && chat.projects.length > 0) {
+                currentProjectObj = chat.projects.find(p => p.id === chat.currentProjectId);
+                if (currentProjectObj) {
+                    document.getElementById('currentProjectDisplay').innerHTML = `🎯 ${currentProjectObj.name}`;
+                    if (currentProjectObj.tasks && currentProjectObj.tasks.length > 0) {
+                        currentTasks = currentProjectObj.tasks;
+                    }
+                }
+            } else {
+                document.getElementById('currentProjectDisplay').innerHTML = '✨ No project yet';
+                document.getElementById('projectList').innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:12px;">No projects yet</div>';
+            }
+        }
+
+        function loadProjectsList(chatId) {
+            const chat = chats[chatId];
+            const projectList = document.getElementById('projectList');
+            
+            if (!chat.projects || chat.projects.length === 0) {
+                projectList.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:12px;">No projects yet</div>';
+                return;
+            }
+            
+            projectList.innerHTML = chat.projects.map(project => `
+                <div class="project-item ${chat.currentProjectId === project.id ? 'active' : ''}" 
+                     onclick="switchProject('${project.id}')">
+                    <div class="project-name">${project.icon || '📁'} ${project.name}</div>
+                    <div class="project-status">${project.completed ? '✅ Completed' : '⚡ In progress'}</div>
+                </div>
+            `).join('');
+        }
+
+        function switchProject(projectId) {
+            const chat = chats[currentChatId];
+            chat.currentProjectId = projectId;
+            currentProjectObj = chat.projects.find(p => p.id === projectId);
+            if (currentProjectObj && currentProjectObj.tasks) {
+                currentTasks = currentProjectObj.tasks;
+            }
+            saveChats();
+            
+            document.getElementById('currentProjectDisplay').innerHTML = `🎯 ${currentProjectObj.name}`;
+            loadProjectsList(currentChatId);
+            
+            // Display the learning plan again
+            if (currentProjectObj.learningPlan) {
+                addMessageToUI(currentProjectObj.learningPlan, 'bot', true);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessageToUI(message, 'user');
+            input.value = '';
+            
+            const typingId = showTypingIndicator();
+            
+            try {
+                const response = await fetch(`${API_URL}/api/ask`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        project_title: currentProjectObj?.name || 'New Project',
+                        step_title: 'Learning',
+                        message: message
+                    })
+                });
+                
+                const data = await response.json();
+                removeTypingIndicator(typingId);
+                
+                const formattedResponse = await processAIResponse(message, data.reply);
+                addMessageToUI(formattedResponse, 'bot', true);
+                
+            } catch (error) {
+                removeTypingIndicator(typingId);
+                addMessageToUI('❌ Error connecting to AI. Make sure Flask is running: python run.py', 'bot');
+            }
+        }
+
+        function sendSuggestion(message) {
+            document.getElementById('messageInput').value = message;
+            sendMessage();
+        }
+
+        async function processAIResponse(userMessage, aiResponse) {
+            const chat = chats[currentChatId];
+            
+            const buildKeywords = ['build', 'create', 'make', 'develop', 'want to', 'need to', 'i want'];
+            const wantsToBuild = buildKeywords.some(kw => userMessage.toLowerCase().includes(kw));
+            
+            if (wantsToBuild && (!currentProjectObj || chat.projects.length === 0)) {
+                let projectName = extractProjectName(userMessage);
+                
+                const projectId = Date.now().toString();
+                const tasks = generateDetailedTasks(projectName);
+                
+                const newProject = {
+                    id: projectId,
+                    name: projectName,
+                    icon: getProjectIcon(projectName),
+                    completed: false,
+                    tasks: tasks,
+                    createdAt: new Date().toISOString()
+                };
+                
+                const learningPlan = generateLearningPlanHTML(newProject, tasks);
+                newProject.learningPlan = learningPlan;
+                
+                chat.projects.push(newProject);
+                chat.currentProjectId = projectId;
+                currentProjectObj = newProject;
+                currentTasks = tasks;
+                
+                saveChats();
+                
+                loadProjectsList(currentChatId);
+                document.getElementById('currentProjectDisplay').innerHTML = `🎯 ${newProject.name}`;
+                
+                return learningPlan;
+            }
+            
+            // Check if user is asking about a specific task
+            const taskMatch = userMessage.match(/task\s+(\d+)/i) || userMessage.match(/task\s*#?\s*(\d+)/i);
+            if (taskMatch && currentTasks) {
+                const taskNum = parseInt(taskMatch[1]);
+                if (taskNum >= 1 && taskNum <= currentTasks.length) {
+                    const task = currentTasks[taskNum - 1];
+                    return await getDetailedTaskExplanation(task, taskNum);
+                }
+            }
+            
+            return aiResponse;
+        }
+        
+        async function getDetailedTaskExplanation(task, taskNum) {
+            try {
+                const response = await fetch(`${API_URL}/api/ask`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        project_title: currentProjectObj?.name || 'Project',
+                        step_title: `Task ${taskNum}: ${task.title}`,
+                        message: `Explain how to do this task in DETAIL: ${task.title}. Include what tools I need, step-by-step instructions, and resources.`
+                    })
+                });
+                
+                const data = await response.json();
+                
+                return `
+                    <div style="border-left: 3px solid #4ECDC4; padding-left: 16px;">
+                        <h3>📌 Task ${taskNum}: ${task.title}</h3>
+                        ${data.reply}
+                        <div style="margin-top: 16px;">
+                            <a href="${task.youtube}" target="_blank" style="background: #FF0000; color: white; padding: 8px 16px; border-radius: 25px; text-decoration: none; display: inline-block; margin-right: 10px;">🎬 Watch Video</a>
+                            <a href="${task.course}" target="_blank" style="background: #4ECDC4; color: white; padding: 8px 16px; border-radius: 25px; text-decoration: none; display: inline-block;">📚 Take Course</a>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                return `
+                    <div style="border-left: 3px solid #FF6B6B; padding-left: 16px;">
+                        <h3>📌 Task ${taskNum}: ${task.title}</h3>
+                        <p><strong>${task.explanation}</strong></p>
+                        <div style="margin-top: 16px;">
+                            <a href="${task.youtube}" target="_blank" style="background: #FF0000; color: white; padding: 8px 16px; border-radius: 25px; text-decoration: none; display: inline-block; margin-right: 10px;">🎬 Watch Video</a>
+                            <a href="${task.course}" target="_blank" style="background: #4ECDC4; color: white; padding: 8px 16px; border-radius: 25px; text-decoration: none; display: inline-block;">📚 Take Course</a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function generateDetailedTasks(projectName) {
+            const isLoginProject = projectName.toLowerCase().includes('login') || projectName.toLowerCase().includes('signup');
+            
+            if (isLoginProject) {
+                return [
+                    { title: "Understand what HTML is and create your first HTML file", 
+                      explanation: "HTML (HyperText Markup Language) is the standard language for creating web pages. It uses tags like <html>, <head>, <body>, <div>, <h1>, <p> to structure content. You'll create a basic HTML file with the proper structure.",
+                      youtube: "https://www.youtube.com/watch?v=qz0aGYrrlhU",
+                      course: "https://www.freecodecamp.org/learn/2022/responsive-web-design/" },
+                    { title: "Learn CSS basics and style your login form", 
+                      explanation: "CSS (Cascading Style Sheets) controls the visual appearance of your HTML. You'll learn properties like color, background, padding, margin, border, and how to center elements.",
+                      youtube: "https://www.youtube.com/watch?v=1Rs2ND1ryYc",
+                      course: "https://www.udemy.com/course/css-the-complete-guide/" },
+                    { title: "Create the HTML structure for login/signup forms", 
+                      explanation: "You'll build two forms: one for login (email/username + password) and one for signup (name, email, password, confirm password). Each form will have input fields and submit buttons.",
+                      youtube: "https://www.youtube.com/watch?v=f3WkA4G9bqM",
+                      course: "https://www.codecademy.com/learn/learn-html" },
+                    { title: "Style your forms with CSS to look professional", 
+                      explanation: "Add gradients, shadows, rounded corners, and hover effects. Make the forms responsive so they look good on all devices.",
+                      youtube: "https://www.youtube.com/watch?v=Oa9LTDR9ugU",
+                      course: "https://www.udemy.com/course/css-flexbox-and-grid-layout/" },
+                    { title: "Add JavaScript validation to your forms", 
+                      explanation: "Check if email is valid, password is strong (min 8 chars, with numbers and symbols), and passwords match on signup. Show error messages without refreshing the page.",
+                      youtube: "https://www.youtube.com/watch?v=rsd4FNGTRBw",
+                      course: "https://javascript.info/" },
+                    { title: "Set up your backend environment (Node.js or PHP)", 
+                      explanation: "Install Node.js and Express (or XAMPP for PHP). Create a server that can receive HTTP requests from your frontend forms.",
+                      youtube: "https://www.youtube.com/watch?v=VShtPwEkDD0",
+                      course: "https://www.udemy.com/course/nodejs-the-complete-guide/" },
+                    { title: "Create a MySQL database for user storage", 
+                      explanation: "Install MySQL or use XAMPP. Create a 'users' table with columns: id, name, email, password (hashed), created_at.",
+                      youtube: "https://www.youtube.com/watch?v=7S_tz1z_5bA",
+                      course: "https://www.coursera.org/learn/sql-for-data-science" },
+                    { title: "Connect your backend to the database", 
+                      explanation: "Use mysql2 (Node.js) or mysqli (PHP) to connect to your database. Write queries to insert new users and find existing users.",
+                      youtube: "https://www.youtube.com/watch?v=Oive66jrwBs",
+                      course: "https://www.udemy.com/course/php-mysql-beginners/" },
+                    { title: "Implement secure password hashing", 
+                      explanation: "NEVER store plain text passwords! Use bcrypt to hash passwords before saving to database. When users login, compare the hashed password.",
+                      youtube: "https://www.youtube.com/watch?v=Ud5xKCYQTjM",
+                      course: "https://www.udemy.com/course/web-security/" },
+                    { title: "Create API endpoints for login and signup", 
+                      explanation: "Create POST /api/signup to register new users and POST /api/login to authenticate. Return JSON responses with success/error messages.",
+                      youtube: "https://www.youtube.com/watch?v=-MTSQjw5DrM",
+                      course: "https://www.udemy.com/course/react-front-to-back/" },
+                    { title: "Connect frontend forms to your API using fetch()", 
+                      explanation: "When user submits a form, send data to your API using JavaScript fetch(). Handle the response and show success or error messages.",
+                      youtube: "https://www.youtube.com/watch?v=Oive66jrwBs",
+                      course: "https://www.udemy.com/course/javascript-basics-to-advanced/" },
+                    { title: "Implement session management (keep user logged in)", 
+                      explanation: "After successful login, create a session or JWT token. Store it in localStorage or cookies. Use it to keep user logged in across pages.",
+                      youtube: "https://www.youtube.com/watch?v=oh6Z7KwT0os",
+                      course: "https://www.udemy.com/course/nodejs-express-mongodb/" },
+                    { title: "Add logout functionality", 
+                      explanation: "Create a logout button that clears the session/token and redirects to the login page.",
+                      youtube: "https://www.youtube.com/watch?v=7I6N0F4yY7k",
+                      course: "https://www.udemy.com/course/mern-stack-front-to-back/" },
+                    { title: "Test your authentication system thoroughly", 
+                      explanation: "Test signup with valid/invalid data, login with correct/wrong passwords, protected routes, and session persistence.",
+                      youtube: "https://www.youtube.com/watch?v=AjvFSsUPFQA",
+                      course: "https://www.udemy.com/course/testing-javascript/" },
+                    { title: "Deploy your authentication system to the web", 
+                      explanation: "Use Render.com (free) for backend, Netlify for frontend, and ClearDB or Supabase for database. Make it live for the world to see!",
+                      youtube: "https://www.youtube.com/watch?v=SKXkC4SqtRk",
+                      course: "https://www.udemy.com/course/deploy-web-applications/" }
+                ];
+            }
+            
+            // Default tasks for any project
+            return [
+                { title: "Understand HTML basics and create your first webpage", 
+                  explanation: "HTML is the skeleton of every website. You'll learn tags like <html>, <head>, <body>, <div>, <h1>-<h6>, <p>, <a>, <img>.",
+                  youtube: "https://www.youtube.com/watch?v=qz0aGYrrlhU",
+                  course: "https://www.freecodecamp.org/learn/2022/responsive-web-design/" },
+                { title: "Learn CSS fundamentals and style your page", 
+                  explanation: "CSS makes websites beautiful. Learn colors, fonts, margins, padding, borders, flexbox, and grid.",
+                  youtube: "https://www.youtube.com/watch?v=1Rs2ND1ryYc",
+                  course: "https://www.udemy.com/course/css-the-complete-guide/" },
+                { title: "Master JavaScript basics for interactivity", 
+                  explanation: "JavaScript makes websites interactive. Learn variables, functions, arrays, objects, DOM manipulation, and events.",
+                  youtube: "https://www.youtube.com/watch?v=PkZNo7MFNFg",
+                  course: "https://www.coursera.org/learn/javascript-basics" },
+                { title: "Set up your development environment", 
+                  explanation: "Install VS Code (code editor), Git (version control), and Node.js (for running JavaScript).",
+                  youtube: "https://www.youtube.com/watch?v=WPqXP_kLzpo",
+                  course: "https://www.theodinproject.com/" },
+                { title: "Create a responsive navigation bar", 
+                  explanation: "Build a navigation bar that works on mobile, tablet, and desktop using HTML, CSS Flexbox, and media queries.",
+                  youtube: "https://www.youtube.com/watch?v=PwWHL3RyQgk",
+                  course: "https://www.udemy.com/course/responsive-web-design/" },
+                { title: "Build a hero section for your homepage", 
+                  explanation: "Create an eye-catching hero section with a heading, subheading, call-to-action button, and background image.",
+                  youtube: "https://www.youtube.com/watch?v=H2y7N9M7l2c",
+                  course: "https://www.udemy.com/course/web-design-for-beginners/" },
+                { title: "Add cards to display content", 
+                  explanation: "Create card components to display projects, products, or articles. Each card should have an image, title, description, and link.",
+                  youtube: "https://www.youtube.com/watch?v=5bMdjkfvONE",
+                  course: "https://www.udemy.com/course/css-flexbox-and-grid-layout/" },
+                { title: "Implement a contact form", 
+                  explanation: "Build a form with name, email, and message fields. Add validation and connect it to a backend service.",
+                  youtube: "https://www.youtube.com/watch?v=Oive66jrwBs",
+                  course: "https://www.udemy.com/course/javascript-basics-to-advanced/" },
+                { title: "Learn Git and GitHub for version control", 
+                  explanation: "Initialize git repository, commit changes, push to GitHub, and write a good README.",
+                  youtube: "https://www.youtube.com/watch?v=RZ4B6kL7R9M",
+                  course: "https://www.udemy.com/course/git-and-github-crash-course/" },
+                { title: "Add animations and transitions", 
+                  explanation: "Make your website feel alive with CSS transitions, hover effects, and subtle animations.",
+                  youtube: "https://www.youtube.com/watch?v=SgmNxE8lW5Y",
+                  course: "https://www.udemy.com/course/css-animation-transitions-and-transforms/" },
+                { title: "Make your website fully responsive", 
+                  explanation: "Use media queries to adapt your layout for mobile phones, tablets, and desktop screens.",
+                  youtube: "https://www.youtube.com/watch?v=srvUrASNj0s",
+                  course: "https://www.udemy.com/course/responsive-web-design/" },
+                { title: "Optimize performance and loading speed", 
+                  explanation: "Compress images, minify CSS/JS, use lazy loading, and improve Core Web Vitals.",
+                  youtube: "https://www.youtube.com/watch?v=YJGCZCaIZkQ",
+                  course: "https://www.udemy.com/course/web-performance/" },
+                { title: "Test your website across different browsers", 
+                  explanation: "Test on Chrome, Firefox, Safari, and Edge. Use browser dev tools to debug issues.",
+                  youtube: "https://www.youtube.com/watch?v=AjvFSsUPFQA",
+                  course: "https://www.udemy.com/course/testing-javascript/" },
+                { title: "Deploy your website to Netlify/Vercel", 
+                  explanation: "Connect your GitHub repository to Netlify or Vercel for automatic deployment. Get a live URL to share.",
+                  youtube: "https://www.youtube.com/watch?v=SKXkC4SqtRk",
+                  course: "https://www.udemy.com/course/deploy-web-applications/" },
+                { title: "Add a custom domain (optional but professional)", 
+                  explanation: "Buy a domain from Namecheap/GoDaddy and connect it to your deployed website.",
+                  youtube: "https://www.youtube.com/watch?v=U2SxUxZc1fA",
+                  course: "https://www.udemy.com/course/learn-domain-and-hosting/" }
+            ];
+        }
+
+        function generateLearningPlanHTML(project, tasks) {
+            let tasksHtml = `<div class="task-list">`;
+            tasks.forEach((task, index) => {
+                tasksHtml += `
+                    <div class="task-item" onclick="askAboutTask(${index + 1})">
+                        <input type="checkbox" class="task-checkbox" onclick="event.stopPropagation(); toggleTask(${index})">
+                        <div class="task-text" id="task-text-${index}">${index + 1}. ${task.title}</div>
+                        <div style="font-size: 11px; color: #4ECDC4;">📖 Click to learn →</div>
+                    </div>
+                `;
+            });
+            tasksHtml += `</div>`;
+            
+            return `
+                <div style="margin-bottom: 20px;">
+                    <div style="font-size: 24px; margin-bottom: 16px;">🎉 Let's build <strong>${project.name}</strong> from scratch!</div>
+                    <p>I've created a <strong>complete ${tasks.length}-task learning plan</strong>. Here's how it works:</p>
+                    <ul style="margin: 16px 0 16px 20px;">
+                        <li>✅ <strong>Click on any task</strong> to get a detailed explanation</li>
+                        <li>🎬 Each task has a specific YouTube video</li>
+                        <li>📚 Each task has a complete course link</li>
+                        <li>☑️ Check off tasks as you complete them</li>
+                        <li>💬 Ask me "How do I do task X?" anytime</li>
+                    </ul>
+                </div>
+                
+                ${tasksHtml}
+                
+                <div class="youtube-section">
+                    <div class="youtube-title">🎓 COMPLETE COURSES TO MASTER EVERYTHING</div>
+                    <a href="https://www.udemy.com/course/the-complete-web-development-bootcamp/" class="youtube-link" target="_blank">📘 • The Complete Web Development Bootcamp (Udemy - 60 hours)</a>
+                    <a href="https://www.freecodecamp.org/learn/" class="youtube-link" target="_blank">🎯 • freeCodeCamp - Full Stack Curriculum (Free - 300 hours)</a>
+                    <a href="https://www.theodinproject.com/" class="youtube-link" target="_blank">🚀 • The Odin Project - Become a Full Stack Developer (Free)</a>
+                    <a href="https://www.coursera.org/specializations/full-stack-web-development" class="youtube-link" target="_blank">📖 • Full Stack Web Development Specialization (Coursera)</a>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 16px; background: rgba(78,205,196,0.1); border-radius: 12px;">
+                    <strong>💡 Pro tip:</strong> Click on any task above or ask "Explain task 3 to me" to get detailed help!<br>
+                    <strong>🚀 When you finish all tasks,</strong> paste your GitHub URL in the sidebar and click "Rate" to get your score!
+                </div>
+            `;
+        }
+
+        function askAboutTask(taskNumber) {
+            const message = `Can you explain task ${taskNumber} in detail? Tell me exactly how to do it.`;
+            document.getElementById('messageInput').value = message;
+            sendMessage();
+        }
+
+        function toggleTask(index) {
+            const checkbox = event.target;
+            const taskText = document.getElementById(`task-text-${index}`);
+            if (checkbox.checked) {
+                taskText.classList.add('completed');
+                addMessageToUI(`✅ Great job! You completed task ${index + 1}: "${currentTasks[index].title}"`, 'bot');
+            } else {
+                taskText.classList.remove('completed');
+            }
+            
+            // Save progress
+            if (currentProjectObj) {
+                if (!currentProjectObj.completedTasks) currentProjectObj.completedTasks = [];
+                if (checkbox.checked) {
+                    if (!currentProjectObj.completedTasks.includes(index)) {
+                        currentProjectObj.completedTasks.push(index);
+                    }
+                } else {
+                    currentProjectObj.completedTasks = currentProjectObj.completedTasks.filter(i => i !== index);
+                }
+                saveChats();
+            }
+        }
+
+        function extractProjectName(message) {
+            if (message.toLowerCase().includes('login') || message.toLowerCase().includes('signup')) return 'Login & Signup System';
+            if (message.toLowerCase().includes('e-commerce') || message.toLowerCase().includes('store')) return 'E-commerce Website';
+            if (message.toLowerCase().includes('portfolio')) return 'Portfolio Website';
+            if (message.toLowerCase().includes('task') || message.toLowerCase().includes('manager')) return 'Task Manager App';
+            if (message.toLowerCase().includes('blog')) return 'Blog Platform';
+            if (message.toLowerCase().includes('dashboard')) return 'Data Dashboard';
+            if (message.toLowerCase().includes('api')) return 'REST API';
+            return 'Custom Project';
+        }
+
+        function getProjectIcon(projectName) {
+            if (projectName.includes('Login')) return '🔐';
+            if (projectName.includes('E-commerce')) return '🛍️';
+            if (projectName.includes('Portfolio')) return '🎨';
+            if (projectName.includes('Task')) return '✅';
+            if (projectName.includes('Blog')) return '📝';
+            if (projectName.includes('Dashboard')) return '📊';
+            if (projectName.includes('API')) return '🔌';
+            return '🚀';
+        }
+
+        async function rateCurrentProject() {
+            const githubUrl = document.getElementById('githubUrl').value.trim();
+            if (!githubUrl) {
+                addMessageToUI('⚠️ Please enter your GitHub repository URL', 'bot');
+                return;
+            }
+            
+            if (!currentProjectObj) {
+                addMessageToUI('⚠️ No active project. Start a project first!', 'bot');
+                return;
+            }
+            
+            addMessageToUI(`📊 Analyzing your project...`, 'bot');
+            
+            try {
+                const response = await fetch(`${API_URL}/api/rate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        project_title: currentProjectObj.name,
+                        github_url: githubUrl
+                    })
+                });
+                
+                const data = await response.json();
+                const score = data.score;
+                
+                currentProjectObj.completed = true;
+                currentProjectObj.score = score;
+                currentProjectObj.githubUrl = githubUrl;
+                saveChats();
+                
+                if (score >= 10) {
+                    addMessageToUI(`
+                        <div style="text-align: center;">
+                            <div style="font-size: 48px; margin-bottom: 12px;">🎉 CONGRATULATIONS! 🎉</div>
+                            <div style="font-size: 32px; font-weight: bold; margin-bottom: 16px;">Score: ${score}/20</div>
+                            <p>${data.summary || 'Excellent work! Your project is portfolio-ready!'}</p>
+                            <button onclick="shareToLinkedIn()" style="background: #0077b5; border: none; padding: 12px 28px; border-radius: 30px; color: white; cursor: pointer; font-weight: bold; margin-top: 12px;">
+                                📝 Share on LinkedIn →
+                            </button>
+                        </div>
+                    `, 'bot', true);
+                } else {
+                    addMessageToUI(`
+                        <div style="text-align: center;">
+                            <div style="font-size: 32px; margin-bottom: 12px;">📈 Score: ${score}/20</div>
+                            <p>${data.summary || 'Keep working on the tasks!'}</p>
+                            <p>💪 Complete all ${currentTasks.length} tasks and try again!</p>
+                        </div>
+                    `, 'bot', true);
+                }
+                
+                loadProjectsList(currentChatId);
+                
+            } catch (error) {
+                addMessageToUI('❌ Error rating project. Make sure Flask is running.', 'bot');
+            }
+        }
+
+        async function shareToLinkedIn() {
+            if (!currentProjectObj) return;
+            
+            addMessageToUI('📝 Generating your LinkedIn post...', 'bot');
+            
+            try {
+                const response = await fetch(`${API_URL}/api/linkedin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        project_title: currentProjectObj.name,
+                        github_url: currentProjectObj.githubUrl,
+                        score: currentProjectObj.score,
+                        skills: 'HTML, CSS, JavaScript, Web Development'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                addMessageToUI(`
+                    <div style="background: rgba(0,119,181,0.15); padding: 20px; border-radius: 16px;">
+                        <div style="font-size: 18px; margin-bottom: 12px;">📢 Your LinkedIn Post is Ready!</div>
+                        <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; margin: 12px 0; white-space: pre-wrap;">${data.post}</div>
+                        <div style="display: flex; gap: 12px; justify-content: center;">
+                            <button onclick="copyToClipboard('${data.post.replace(/'/g, "\\'")}')" style="background: #4ECDC4; border: none; padding: 10px 20px; border-radius: 12px; cursor: pointer;">📋 Copy Post</button>
+                            <a href="https://www.linkedin.com/share?text=${encodeURIComponent(data.post)}" target="_blank" style="background: #0077b5; text-decoration: none; padding: 10px 20px; border-radius: 12px; color: white;">🔗 Open LinkedIn</a>
+                        </div>
+                    </div>
+                `, 'bot', true);
+                
+            } catch (error) {
+                addMessageToUI('❌ Error generating LinkedIn post', 'bot');
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            addMessageToUI('✅ Post copied to clipboard! Now paste it on LinkedIn.', 'bot');
+        }
+
+        function addMessageToUI(content, sender, isHtml = false) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender === 'user' ? 'user-message' : 'bot-message'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (isHtml) {
+                contentDiv.innerHTML = content;
+            } else {
+                contentDiv.innerHTML = content.replace(/\n/g, '<br>');
+            }
+            
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            if (currentChatId && chats[currentChatId]) {
+                chats[currentChatId].messages.push({
+                    content: content,
+                    sender: sender,
+                    isHtml: isHtml,
+                    timestamp: new Date().toISOString()
+                });
+                saveChats();
+            }
+        }
+
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const id = 'typing-' + Date.now();
+            const typingDiv = document.createElement('div');
+            typingDiv.id = id;
+            typingDiv.className = 'message bot-message';
+            typingDiv.innerHTML = `
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function loadChats() {
+            const chatHistoryList = document.getElementById('chatHistoryList');
+            const sortedChats = Object.values(chats).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            if (sortedChats.length === 0) {
+                chatHistoryList.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:12px;text-align:center;">No chats yet</div>';
+                return;
+            }
+            
+            chatHistoryList.innerHTML = sortedChats.map(chat => `
+                <div class="chat-history-item ${currentChatId === chat.id ? 'active' : ''}" data-chat-id="${chat.id}" onclick="loadChat('${chat.id}')">
+                    <div class="chat-title">
+                        ${chat.title}
+                        <span class="delete-chat" onclick="event.stopPropagation(); deleteChat('${chat.id}')">🗑️</span>
+                    </div>
+                    <div class="chat-date">${new Date(chat.createdAt).toLocaleDateString()}</div>
+                </div>
+            `).join('');
+        }
+
+        function deleteChat(chatId) {
+            if (confirm('Delete this chat?')) {
+                delete chats[chatId];
+                saveChats();
+                loadChats();
+                if (currentChatId === chatId) {
+                    const remaining = Object.keys(chats);
+                    if (remaining.length > 0) {
+                        loadChat(remaining[0]);
+                    } else {
+                        createNewChat();
+                    }
+                }
+            }
+        }
+
+        function saveChats() {
+            localStorage.setItem('skillpilot_chats', JSON.stringify(chats));
+            loadChats();
+        }
+
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap');
+
+.success-page {
+  background-color: #534658;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.success-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  width: 100%;
+}
+
+.success-card {
+  background: rgba(60, 44, 67, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 32px;
+  padding: 48px 40px;
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(244, 208, 63, 0.3);
+  animation: fadeUp 0.6s ease both;
+}
+
+.success-logo-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.success-logo {
+  width: 800px;
+  height: 800px;
+  object-fit: contain;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.success-icon-circle {
+  width: 80px;
+  height: 80px;
+  background: #F4D03F;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+
+.success-icon {
+  font-size: 45px;
+  color: #5B2C6F;
+  font-weight: bold;
+}
+
+.success-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 16px;
+}
+
+.success-message-text {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.5;
+  margin-bottom: 32px;
+}
+
+.btn-go-login {
+  width: 100%;
+  padding: 14px 24px;
+  background: #F4D03F;
+  border: none;
+  border-radius: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #5B2C6F;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 20px;
+}
+
+.btn-go-login:hover {
+  background: #e8c830;
+  transform: translateY(-2px);
+}
+
+.success-redirect {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 500px) {
+  .success-card {
+    padding: 32px 24px;
+  }
+}
